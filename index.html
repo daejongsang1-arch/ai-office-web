@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#111111" />
+<title>AI 비서실 · 피클 + 메타 뮤즈</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- 1) 로그인 게이트 -->
+<section id="loginScreen" class="screen login-screen" aria-label="로그인">
+  <div class="login-card">
+    <div class="login-logo" aria-hidden="true">🏢</div>
+    <h1>AI 비서실</h1>
+    <p class="login-sub">피클(구름이) · 메타 뮤즈(방글이)<br />셋이서 한 방에서 회의하는 공간</p>
+
+    <div id="googleButton" class="google-slot"></div>
+    <button id="loginRetryBtn" class="ghost-btn" type="button" hidden>다시 시도</button>
+
+    <p id="loginHint" class="muted">허용된 Google 계정으로만 들어올 수 있어요.</p>
+    <p id="loginError" class="error-text" role="alert" hidden></p>
+
+    <div class="login-note">
+      <span class="dot mint"></span> 구름이 = 피클
+      <span class="dot lavender"></span> 방글이 = 메타 뮤즈
+    </div>
+  </div>
+</section>
+
+<!-- 2) 본 화면 -->
+<section id="appScreen" class="screen app-screen" hidden>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo" aria-hidden="true">🏢</span>
+      <div>
+        <strong>AI 비서실</strong>
+        <span id="userEmail" class="topbar-email"></span>
+      </div>
+    </div>
+    <button id="logoutBtn" class="logout-btn" type="button">로그아웃</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="비서실 메뉴">
+    <button class="tab is-active" id="tabBtnInbox" role="tab" aria-selected="true"
+            aria-controls="tabInbox" data-tab="inbox" type="button">📮 비서실 지시</button>
+    <button class="tab" id="tabBtnRoom" role="tab" aria-selected="false"
+            aria-controls="tabRoom" data-tab="room" type="button">💬 에이전트 채팅방</button>
+  </nav>
+
+  <main class="panels">
+    <!-- 비서실 지시 -->
+    <section id="tabInbox" class="panel" role="tabpanel" aria-labelledby="tabBtnInbox">
+      <div class="panel-head">
+        <p class="hint">
+          대상을 고르고 <strong>1회 질문</strong>을 보내면 25초마다 답변을 확인해요.
+          답변이 화면에 뜨면 그 자리에서 바로 확인(ack) 처리됩니다.
+        </p>
+      </div>
+      <div id="inboxList" class="inbox-list" aria-live="polite"></div>
+      <div id="inboxEmpty" class="empty-state">
+        <p>아직 보낸 지시가 없어요.</p>
+        <p class="muted">아래 입력창에 질문을 적고 보내 보세요.</p>
+      </div>
+    </section>
+
+    <!-- 에이전트 채팅방 -->
+    <section id="tabRoom" class="panel" role="tabpanel" aria-labelledby="tabBtnRoom" hidden>
+      <div class="room-bar">
+        <span id="meetingBadge" class="meeting-pill" hidden>회의 1/4</span>
+        <span id="roomHint" class="room-hint">28초마다 자동으로 맞춰요</span>
+        <div class="room-actions">
+          <button id="clearBtn" class="chip-btn" type="button">🧹 정리</button>
+          <button id="undoBtn" class="chip-btn" type="button" hidden>↩️ 되돌리기</button>
+        </div>
+      </div>
+      <div id="roomList" class="chat" aria-live="polite"></div>
+      <div id="roomEmpty" class="empty-state">
+        <p>아직 대화가 없어요.</p>
+        <p class="muted">아래에서 <strong>🤝 자동 회의</strong>를 켜고 주제를 던져 보세요.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 입력창 (두 탭 공용) -->
+  <form id="composer" class="composer" autocomplete="off">
+    <div class="composer-top">
+      <div class="segmented" id="modeToggle" role="group" aria-label="보내기 방식">
+        <button class="seg is-active" type="button" data-mode="single" aria-pressed="true">💬 1회 질문</button>
+        <button class="seg" type="button" data-mode="meeting" aria-pressed="false">🤝 자동 회의</button>
+      </div>
+      <div class="pills" id="turnPills" role="group" aria-label="회의 턴 수" hidden>
+        <button class="pill" type="button" data-turns="4">4턴</button>
+        <button class="pill" type="button" data-turns="6">6턴</button>
+        <button class="pill" type="button" data-turns="8">8턴</button>
+      </div>
+    </div>
+
+    <div class="target-row" id="targetRow">
+      <span class="target-label">대상</span>
+      <label class="target-chip">
+        <input type="radio" name="target" value="muse" checked />
+        <span>방글이 · 뮤즈</span>
+      </label>
+      <label class="target-chip">
+        <input type="radio" name="target" value="pickle" />
+        <span>구름이 · 피클</span>
+      </label>
+    </div>
+
+    <div class="composer-bottom">
+      <textarea id="messageInput" rows="1" maxlength="4000" enterkeyhint="send"
+                placeholder="방글이에게 물어볼 내용을 입력하세요" aria-label="메시지"></textarea>
+      <button id="sendBtn" class="send-btn" type="submit" aria-label="보내기">➤</button>
+    </div>
+
+    <div class="status-line">
+      <span id="turnBadge" class="turn-badge" hidden>회의 1/4</span>
+      <span id="statusText" class="status-text">대기 중</span>
+    </div>
+  </form>
+</section>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
